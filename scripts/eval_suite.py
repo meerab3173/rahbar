@@ -308,7 +308,7 @@ def agreement(path: Path) -> int:
     md = Path(str(path).replace("-judge.csv", ".md"))
     if md.exists():
         md.write_text(md.read_text().rstrip() + "\n\n" + line + "\n")
-        print(f"added to {md.relative_to(ROOT)}")
+        print(f"added to {md}")
     return 0
 
 
