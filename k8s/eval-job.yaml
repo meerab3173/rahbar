@@ -152,3 +152,33 @@ spec:
       - name: results
         persistentVolumeClaim:
           claimName: eval-results
+---
+# The evaluation Job may call the api, and nothing else (DNS comes from allow-dns).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: eval-egress
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels: {app: rahbar-eval}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: api}
+---
+# The api accepts questions from the evaluation Job.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-ingress-from-eval
+  namespace: rahbar
+spec:
+  podSelector:
+    matchLabels: {app.kubernetes.io/name: api}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: rahbar-eval}
